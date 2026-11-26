@@ -10,6 +10,330 @@ function initAnio() {
   if (anio) anio.textContent = new Date().getFullYear();
 }
 
+/* ===== Local authentication and role-based areas ===== */
+let authRole = 'usuario';
+let authSignup = false;
+let currentProfile = null;
+let publicAppInitialized = false;
+let reservationListenersReady = false;
+
+function mostrarAuthMensaje(texto, error = false) {
+  const mensaje = $('#auth-message');
+  mensaje.textContent = texto;
+  mensaje.classList.toggle('is-error', error);
+}
+
+function cambiarModoAuth() {
+  let puedeRegistrar = authRole !== 'admin';
+  let errorLectura = '';
+  try {
+    if (authRole === 'admin') puedeRegistrar = window.TeatroLocalAuth.puedeRegistrarAdmin();
+  } catch (error) {
+    errorLectura = error.message;
+  }
+  if (!puedeRegistrar) authSignup = false;
+  $('#signup-name-field').hidden = !authSignup;
+  $('#auth-name').required = authSignup;
+  $('#auth-signup').hidden = !puedeRegistrar;
+  $('#auth-submit').textContent = authSignup ? 'Crear cuenta' : 'Iniciar sesión';
+  $('#auth-signup').textContent = authSignup
+    ? 'Ya tengo una cuenta'
+    : authRole === 'admin' ? 'Crear primera cuenta administradora' : 'Crear cuenta';
+  $('#auth-password').autocomplete = authSignup ? 'new-password' : 'current-password';
+  mostrarAuthMensaje(errorLectura, Boolean(errorLectura));
+}
+
+function mostrarSitio() {
+  $('#login-screen').hidden = true;
+  $('#admin-panel').hidden = true;
+  $('#site-header').hidden = false;
+  $('#contenido').hidden = false;
+  $('#site-footer').hidden = false;
+  $('#open-admin').hidden = currentProfile?.rol !== 'admin';
+  if (!publicAppInitialized) {
+    publicAppInitialized = true;
+    iniciarAplicacionPublica();
+  }
+}
+
+function mostrarPanelAdmin() {
+  if (currentProfile?.rol !== 'admin') return;
+  $('#login-screen').hidden = true;
+  $('#site-header').hidden = true;
+  $('#contenido').hidden = true;
+  $('#site-footer').hidden = true;
+  $('#admin-panel').hidden = false;
+  cargarObrasAdmin();
+  cargarUsuariosActivos();
+}
+
+function establecerSesion(perfil, destino) {
+  if (!perfil || !perfil.activo) {
+    mostrarAuthMensaje('Esta cuenta está deshabilitada. Contacta al administrador.', true);
+    window.TeatroLocalAuth.cerrarSesion();
+    return false;
+  }
+  if (destino === 'admin' && perfil.rol !== 'admin') {
+    mostrarAuthMensaje('Esta cuenta no tiene permisos de administrador.', true);
+    window.TeatroLocalAuth.cerrarSesion();
+    return false;
+  }
+  currentProfile = perfil;
+  if (destino === 'admin') mostrarPanelAdmin();
+  else mostrarSitio();
+  return true;
+}
+
+function inicializarAutenticacion() {
+  const roleButtons = $$('.login-role');
+  roleButtons.forEach((boton) => boton.addEventListener('click', () => {
+    authRole = boton.dataset.authRole;
+    authSignup = false;
+    roleButtons.forEach((item) => {
+      const selected = item === boton;
+      item.classList.toggle('is-selected', selected);
+      item.setAttribute('aria-pressed', String(selected));
+    });
+    cambiarModoAuth();
+  }));
+
+  $('#auth-signup').addEventListener('click', () => {
+    authSignup = !authSignup;
+    cambiarModoAuth();
+  });
+
+  $('#login-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const email = $('#auth-email').value.trim().toLowerCase();
+    const password = $('#auth-password').value;
+    const submit = $('#auth-submit');
+    submit.disabled = true;
+    mostrarAuthMensaje('Verificando cuenta local…');
+    try {
+      if (authSignup) {
+        const perfil = await window.TeatroLocalAuth.registrar(
+          $('#auth-name').value.trim(), email, password, authRole
+        );
+        authSignup = false;
+        cambiarModoAuth();
+        establecerSesion(perfil, authRole);
+      } else {
+        const perfil = await window.TeatroLocalAuth.iniciarSesion(email, password, authRole);
+        establecerSesion(perfil, authRole);
+      }
+    } catch (error) {
+      mostrarAuthMensaje(error.message || 'No se pudo completar el acceso local.', true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  $$('[data-signout]').forEach((boton) => boton.addEventListener('click', async () => {
+    try {
+      window.TeatroLocalAuth.cerrarSesion();
+    } catch (error) {
+      toast(`No se pudo cerrar sesión: ${error.message}`, true);
+      return;
+    }
+    currentProfile = null;
+    $('#login-screen').hidden = false;
+    $('#admin-panel').hidden = true;
+    $('#site-header').hidden = true;
+    $('#contenido').hidden = true;
+    $('#site-footer').hidden = true;
+    authRole = 'usuario';
+    authSignup = false;
+    roleButtons[0].click();
+  }));
+
+  $('#open-admin').addEventListener('click', mostrarPanelAdmin);
+  $('#admin-back').addEventListener('click', mostrarSitio);
+  $('#refresh-users').addEventListener('click', cargarUsuariosActivos);
+
+  try {
+    const perfil = window.TeatroLocalAuth.obtenerSesion();
+    if (perfil) {
+      currentProfile = perfil;
+      if (perfil.rol === 'admin') mostrarPanelAdmin();
+      else mostrarSitio();
+    }
+  } catch (error) {
+    mostrarAuthMensaje(error.message, true);
+  }
+  cambiarModoAuth();
+}
+
+async function cargarObrasAdmin() {
+  const lista = $('#admin-works-list');
+  lista.replaceChildren();
+  $('#admin-work-message').textContent = 'Cargando cartelera…';
+  $('#admin-work-message').classList.remove('is-error');
+  const resultado = await window.TeatroDatabase.obtenerObras();
+  if (resultado.error) {
+    $('#admin-work-message').textContent = resultado.error;
+    $('#admin-work-message').classList.add('is-error');
+    return;
+  }
+  $('#admin-work-message').textContent = 'Cartelera en modo de solo lectura; edición remota pausada.';
+  $('#admin-work-message').classList.remove('is-error');
+  resultado.data.forEach((obra) => {
+    const fila = document.createElement('article');
+    fila.className = 'admin-work-row';
+    const informacion = document.createElement('div');
+    const titulo = document.createElement('h3');
+    titulo.textContent = obra.nombre;
+    const detalle = document.createElement('p');
+    detalle.textContent = `${obra.genero} · ${obra.autor || 'Autor/a sin indicar'} · ${obra.activo ? 'En cartelera' : 'Retirada'}`;
+    informacion.append(titulo, detalle);
+    fila.append(informacion);
+    lista.append(fila);
+  });
+}
+
+async function cargarUsuariosActivos() {
+  const contenedor = $('#admin-users-list');
+  contenedor.replaceChildren();
+  const mensaje = $('#admin-users-message');
+  let usuarios;
+  try {
+    usuarios = window.TeatroLocalAuth.listarCuentasActivas();
+  } catch (error) {
+    mensaje.textContent = error.message;
+    mensaje.classList.add('is-error');
+    return;
+  }
+  mensaje.textContent = 'Estas cuentas solo existen en este navegador.';
+  mensaje.classList.remove('is-error');
+  const tabla = document.createElement('table');
+  tabla.className = 'admin-table';
+  const thead = document.createElement('thead');
+  const encabezado = document.createElement('tr');
+  ['Nombre', 'Correo', 'Rol', 'Última actividad', 'Registro'].forEach((texto) => {
+    const celda = document.createElement('th');
+    celda.scope = 'col';
+    celda.textContent = texto;
+    encabezado.append(celda);
+  });
+  thead.append(encabezado);
+  const tbody = document.createElement('tbody');
+  usuarios.forEach((usuario) => {
+    const fila = document.createElement('tr');
+    [
+      usuario.nombre || '—',
+      usuario.email,
+      usuario.rol === 'admin' ? 'Administrador' : 'Usuario',
+      usuario.ultima_actividad ? new Date(usuario.ultima_actividad).toLocaleString('es-BO') : 'Sin actividad',
+      new Date(usuario.created_at).toLocaleDateString('es-BO')
+    ].forEach((texto) => {
+      const celda = document.createElement('td');
+      celda.textContent = texto;
+      fila.append(celda);
+    });
+    tbody.append(fila);
+  });
+  tabla.append(thead, tbody);
+  contenedor.append(tabla);
+}
+
+async function sincronizarCartelera() {
+  const cartelera = $('.cartelera-grid');
+  if (!cartelera) return;
+  const resultado = await window.TeatroDatabase.obtenerObras();
+  if (resultado.error) {
+    toast(`No se pudo actualizar la cartelera: ${resultado.error}`, true);
+    return;
+  }
+
+  const existentes = new Map($$('.obra', cartelera).map((articulo) => [
+    $('h3', articulo)?.textContent.trim(),
+    articulo
+  ]));
+  cartelera.replaceChildren();
+
+  resultado.data.forEach((obra, indice) => {
+    const tarjeta = existentes.get(obra.nombre) || crearTarjetaObra(obra, indice);
+    tarjeta.dataset.genero = obra.genero;
+    tarjeta.dataset.obraId = obra.id;
+    const titulo = $('h3', tarjeta);
+    if (titulo) titulo.textContent = obra.nombre;
+    const autor = $('.obra__autor', tarjeta);
+    if (autor) autor.textContent = obra.autor ? `de ${obra.autor}` : 'Autor/a sin indicar';
+    const categoria = $('.obra__genero', tarjeta);
+    if (categoria) categoria.textContent = obra.genero;
+
+    const sinopsis = $('details', tarjeta);
+    if (sinopsis && obra.sinopsis) {
+      const texto = $('p', sinopsis);
+      if (texto) texto.textContent = obra.sinopsis;
+    }
+
+    const funciones = $('.funciones', tarjeta);
+    if (funciones && Array.isArray(obra.funciones)) {
+      funciones.replaceChildren();
+      obra.funciones
+        .slice()
+        .sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora))
+        .forEach((funcion) => {
+          const item = document.createElement('li');
+          const time = document.createElement('time');
+          time.dateTime = funcion.fecha_hora;
+          time.textContent = new Intl.DateTimeFormat('es-BO', {
+            weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+          }).format(new Date(funcion.fecha_hora));
+          item.append(time);
+          funciones.append(item);
+        });
+    }
+    cartelera.append(tarjeta);
+  });
+
+  if (reservationListenersReady) {
+    actualizarCarteleraReserva();
+    initProximaFuncion();
+    initReveal();
+  }
+}
+
+function crearTarjetaObra(obra, indice) {
+  const articulo = document.createElement('article');
+  articulo.className = 'obra card reveal';
+  const figura = document.createElement('figure');
+  figura.className = `obra__poster obra__poster--${(indice % 4) + 1}`;
+  const genero = document.createElement('figcaption');
+  genero.className = 'obra__genero';
+  genero.textContent = obra.genero;
+  figura.append(genero);
+
+  const encabezado = document.createElement('header');
+  encabezado.className = 'obra__header';
+  const titulo = document.createElement('h3');
+  titulo.textContent = obra.nombre;
+  const autor = document.createElement('p');
+  autor.className = 'obra__autor';
+  autor.textContent = obra.autor ? `de ${obra.autor}` : 'Autor/a sin indicar';
+  const proxima = document.createElement('p');
+  proxima.className = 'obra__proxima';
+  proxima.dataset.proxima = '';
+  encabezado.append(titulo, autor, proxima);
+
+  const funciones = document.createElement('ul');
+  funciones.className = 'funciones';
+  const detalles = document.createElement('details');
+  const resumen = document.createElement('summary');
+  resumen.textContent = 'Sinopsis';
+  const descripcion = document.createElement('p');
+  descripcion.textContent = obra.sinopsis || 'Detalles de esta obra próximamente.';
+  detalles.append(resumen, descripcion);
+
+  const reservar = document.createElement('a');
+  reservar.className = 'btn';
+  reservar.href = '#reserva';
+  reservar.dataset.obra = obra.nombre;
+  reservar.textContent = 'Reservar butacas';
+  articulo.append(figura, encabezado, funciones, detalles, reservar);
+  return articulo;
+}
+
 /* ===== RF-01: filtros de cartelera ===== */
 function initFiltros() {
   const chips = $$('.chip[data-filtro]');
@@ -59,14 +383,16 @@ function initProximaFuncion() {
 
 /* ===== RF-01 → RF-02: recordar la obra elegida para la reserva ===== */
 function initBotonesReserva() {
-  $$('.btn[data-obra]').forEach((boton) => {
-    boton.addEventListener('click', () => {
-      try {
-        sessionStorage.setItem('obraSeleccionada', boton.dataset.obra);
-      } catch (e) {
-        /* sessionStorage no disponible: se ignora */
-      }
-    });
+  const cartelera = $('.cartelera-grid');
+  if (!cartelera) return;
+  cartelera.addEventListener('click', (evento) => {
+    const boton = evento.target.closest('.btn[data-obra]');
+    if (!boton) return;
+    try {
+      sessionStorage.setItem('obraSeleccionada', boton.dataset.obra);
+    } catch (e) {
+      /* sessionStorage no disponible: se ignora */
+    }
   });
 }
 
@@ -198,7 +524,9 @@ function renderResenas() {
 /* Reservas del usuario que aún no tienen reseña */
 function reservasParaResenar() {
   const usadas = new Set(leerStorage(CLAVE_RESENAS, []).map((r) => r.codigo).filter(Boolean));
-  return leerStorage(CLAVE_TICKETS, []).filter((t) => !usadas.has(t.codigo));
+  return ticketsDelUsuario().filter((ticket) =>
+    ticket.estado === 'confirmada' && !usadas.has(ticket.codigo)
+  );
 }
 
 function actualizarFormResena() {
@@ -207,7 +535,7 @@ function actualizarFormResena() {
 
   const select = $('#res-reserva');
   const disponibles = reservasParaResenar();
-  const hayTickets = leerStorage(CLAVE_TICKETS, []).length > 0;
+  const hayTickets = ticketsDelUsuario().some((ticket) => ticket.estado === 'confirmada');
 
   select.replaceChildren(new Option(disponibles.length ? 'Selecciona tu reserva…' : 'Sin reservas disponibles', ''));
   disponibles.forEach((t) => select.add(new Option(`${t.obra} · ${t.funcion} (${t.codigo})`, t.codigo)));
@@ -234,7 +562,9 @@ function initResenas() {
   texto.addEventListener('input', () => { $('#res-contador').textContent = `${texto.value.length}/200`; });
 
   $('#res-reserva').addEventListener('change', (e) => {
-    const ticket = leerStorage(CLAVE_TICKETS, []).find((t) => t.codigo === e.target.value);
+    const ticket = ticketsDelUsuario().find((t) =>
+      t.codigo === e.target.value && t.estado === 'confirmada'
+    );
     $('#res-nombre').value = ticket ? ticket.nombre : '';
     ponerError(e.target, '');
   });
@@ -246,7 +576,9 @@ function initResenas() {
     texto.value = texto.value.trim();
 
     const okReserva = validarCampo(select, { vacio: 'Elige la reserva de la obra que quieres reseñar.' });
-    const ticket = leerStorage(CLAVE_TICKETS, []).find((t) => t.codigo === select.value);
+    const ticket = ticketsDelUsuario().find((t) =>
+      t.codigo === select.value && t.estado === 'confirmada'
+    );
 
     // Revalida contra las reservas guardadas (no basta con lo que muestra el select)
     if (okReserva && !ticket) { ponerError(select, 'No encontramos esa reserva.'); return; }
@@ -381,20 +713,38 @@ function initTalleres() {
 /* ===== Mis reservas ===== */
 const CLAVE_TICKETS = 'teatroUCB.tickets';
 
-function renderMisReservas() {
-  const lista = $('#mis-reservas-lista');
-  if (!lista) return;
-  if (window.TeatroDatabase?.configured) {
-    window.TeatroDatabase.obtenerMisReservas().then((ticketsRemotos) => {
-      if (ticketsRemotos.length > 0) renderTickets(ticketsRemotos);
-      else renderTickets([]);
-    }).catch(() => renderTickets([]));
-    return;
+function leerTicketsLocales() {
+  const raw = localStorage.getItem(CLAVE_TICKETS);
+  if (!raw) return [];
+
+  let tickets;
+  try {
+    tickets = JSON.parse(raw);
+  } catch (error) {
+    throw new Error('Los datos de reservas locales están dañados.');
   }
-  renderTickets([]);
+  if (!Array.isArray(tickets)) {
+    throw new Error('El formato de las reservas locales no es válido.');
+  }
+  return tickets;
 }
 
-function renderTickets(tickets) {
+function ticketsDelUsuario() {
+  if (!currentProfile) return [];
+  return leerTicketsLocales().filter((ticket) =>
+    ticket.origen === 'local' && ticket.usuarioId === currentProfile.id
+  );
+}
+
+function renderMisReservas() {
+  try {
+    renderTickets(ticketsDelUsuario().filter((ticket) => ticket.estado === 'confirmada'));
+  } catch (error) {
+    renderTickets([], error.message);
+  }
+}
+
+function renderTickets(tickets, mensajeVacio = 'Todavía no tienes reservas locales.') {
   const lista = $('#mis-reservas-lista');
   if (!lista) return;
   lista.replaceChildren();
@@ -402,7 +752,7 @@ function renderTickets(tickets) {
   if (tickets.length === 0) {
     const vacio = document.createElement('p');
     vacio.className = 'reservas-vacio';
-    vacio.textContent = 'Aún no tienes reservas. Elige una obra en la cartelera y selecciona tus butacas.';
+    vacio.textContent = mensajeVacio;
     lista.append(vacio);
     return;
   }
@@ -428,31 +778,57 @@ function renderTickets(tickets) {
 }
 
 function guardarTicket(ticket) {
-  const tickets = leerStorage(CLAVE_TICKETS, []);
-  tickets.unshift(ticket);
-  guardarStorage(CLAVE_TICKETS, tickets);
+  let tickets;
+  try {
+    tickets = leerTicketsLocales();
+    tickets.unshift(ticket);
+    localStorage.setItem(CLAVE_TICKETS, JSON.stringify(tickets));
+  } catch (error) {
+    return {
+      ok: false,
+      error: error.message || 'No se pudo guardar la reserva en este navegador.'
+    };
+  }
   renderMisReservas();
   actualizarFormResena();
+  return { ok: true };
 }
 
-async function cancelarTicket(codigo) {
-  if (!confirm(`¿Cancelar la reserva ${codigo}? Las butacas quedarán libres.`)) return;
+function cancelarTicket(codigo) {
+  if (!currentProfile || !confirm(`¿Cancelar la reserva ${codigo}?`)) return;
 
-  if (window.TeatroDatabase?.configured) {
-    const resultado = await window.TeatroDatabase.cancelarReserva(codigo);
-    if (!resultado.ok) {
-      toast(`No se pudo cancelar: ${resultado.error}`, true);
-      return;
-    }
-  } else {
-    toast('Supabase no está configurado.', true);
+  let tickets;
+  try {
+    tickets = leerTicketsLocales();
+  } catch (error) {
+    toast(error.message, true);
+    return;
+  }
+  const indice = tickets.findIndex((ticket) =>
+    ticket.codigo === codigo
+      && ticket.origen === 'local'
+      && ticket.usuarioId === currentProfile.id
+      && ticket.estado === 'confirmada'
+  );
+  if (indice < 0) {
+    toast('No se encontró una reserva local activa con ese código.', true);
+    return;
+  }
+
+  tickets[indice] = { ...tickets[indice], estado: 'cancelada', canceladaAt: new Date().toISOString() };
+  try {
+    localStorage.setItem(CLAVE_TICKETS, JSON.stringify(tickets));
+  } catch (error) {
+    toast('No se pudo cancelar: no fue posible guardar el cambio localmente.', true);
     return;
   }
 
   renderMisReservas();
-  renderResenas();
   actualizarFormResena();
-  if (reserva.funcionId) { renderMapa(); actualizarResumen(); }
+  if (reserva.funcionId) {
+    renderMapa();
+    actualizarResumen();
+  }
   toast(`Reserva ${codigo} cancelada`);
 }
 
@@ -514,9 +890,7 @@ function initContadores() {
 /* ===== RF-02: reserva de entradas y mapa de sillas ===== */
 const BUTACAS_POR_FILA = 12;
 const MAX_SELECCION = 6;
-const CLAVE_RESERVAS = 'teatroUCB.reservas';
 const CLAVE_SELECCION = 'teatroUCB.seleccion';
-const ocupadasSupabase = new Map();
 
 const FILAS = [
   ...['A', 'B'].map((letra) => ({ letra, zona: 'Platea VIP', clave: 'vip', precio: 80 })),
@@ -545,43 +919,21 @@ function guardarStorage(clave, valor) {
   try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) { /* sin almacenamiento */ }
 }
 
-/* --- Butacas ocupadas de forma determinista por función --- */
-function hash(texto) {
-  let h = 2166136261;
-  for (const c of texto) {
-    h ^= c.charCodeAt(0);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-function generador(semilla) {
-  return function () {
-    semilla = (semilla + 0x6D2B79F5) | 0;
-    let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+/* --- Butacas ocupadas por reservas confirmadas en este navegador --- */
 function butacasOcupadas(funcionId) {
-  const rnd = generador(hash(funcionId));
-  const ocupadas = new Set();
-  FILAS.forEach((fila) => {
-    for (let n = 1; n <= BUTACAS_POR_FILA; n++) {
-      if (rnd() < 0.22) ocupadas.add(`${fila.letra}${n}`);
-    }
-  });
-  const guardadas = leerStorage(CLAVE_RESERVAS, {})[funcionId] || [];
-  guardadas.forEach((id) => ocupadas.add(id));
-  (ocupadasSupabase.get(funcionId) || []).forEach((id) => ocupadas.add(id));
-  return ocupadas;
-}
-
-async function actualizarOcupadasSupabase(funcionId) {
-  if (!window.TeatroDatabase?.configured || !funcionId) return;
-  const ocupadas = await window.TeatroDatabase.obtenerButacasOcupadas(funcionId);
-  ocupadasSupabase.set(funcionId, [...ocupadas]);
-  renderMapa();
-  actualizarResumen();
+  let tickets;
+  try {
+    tickets = leerTicketsLocales();
+  } catch (error) {
+    mostrarEstado(error.message, true);
+    return null;
+  }
+  return new Set(tickets
+    .filter((ticket) => ticket.origen === 'local'
+      && ticket.estado === 'confirmada'
+      && ticket.funcionId === funcionId
+      && Array.isArray(ticket.asientos))
+    .flatMap((ticket) => ticket.asientos));
 }
 
 /* --- Datos de butacas --- */
@@ -610,6 +962,11 @@ function leerCartelera() {
 function llenarObras() {
   const select = $('#sel-obra');
   select.replaceChildren();
+  select.disabled = reserva.cartelera.length === 0;
+  if (reserva.cartelera.length === 0) {
+    select.add(new Option('No hay obras en cartelera', ''));
+    return;
+  }
   reserva.cartelera.forEach((obra, i) => select.add(new Option(obra.nombre, String(i))));
 }
 
@@ -617,6 +974,12 @@ function llenarFunciones() {
   const selObra = $('#sel-obra');
   const selFuncion = $('#sel-funcion');
   const obra = reserva.cartelera[Number(selObra.value)];
+  if (!obra) {
+    selFuncion.replaceChildren(new Option('Sin funciones disponibles', ''));
+    selFuncion.disabled = true;
+    return;
+  }
+  selFuncion.disabled = false;
   const ahora = new Date();
   let primera = null;
 
@@ -646,6 +1009,15 @@ function guardarSeleccion() {
 
 function cambiarFuncion() {
   const obra = reserva.cartelera[Number($('#sel-obra').value)];
+  if (!obra) {
+    reserva.obra = '';
+    reserva.funcion = '';
+    reserva.funcionId = null;
+    reserva.seleccion.clear();
+    renderMapa();
+    actualizarResumen();
+    return;
+  }
   const iso = $('#sel-funcion').value;
   const opcion = $('#sel-funcion').selectedOptions[0];
 
@@ -658,14 +1030,30 @@ function cambiarFuncion() {
     const guardada = leerStorage(CLAVE_SELECCION, null);
     if (guardada && guardada.funcionId === reserva.funcionId) {
       const ocupadas = butacasOcupadas(reserva.funcionId);
-      guardada.asientos.filter((id) => !ocupadas.has(id)).forEach((id) => reserva.seleccion.add(id));
+        if (ocupadas) {
+          guardada.asientos.filter((id) => !ocupadas.has(id)).forEach((id) => reserva.seleccion.add(id));
+        }
     }
   }
 
   mostrarEstado('');
   renderMapa();
   actualizarResumen();
-  actualizarOcupadasSupabase(reserva.funcionId);
+}
+
+function actualizarCarteleraReserva() {
+  const obraAnterior = reserva.obra;
+  const funcionAnterior = $('#sel-funcion').value;
+  reserva.cartelera = leerCartelera();
+  llenarObras();
+  const indiceObra = reserva.cartelera.findIndex((obra) => obra.nombre === obraAnterior);
+  if (indiceObra >= 0) $('#sel-obra').value = String(indiceObra);
+  llenarFunciones();
+  const opcionFuncion = [...$('#sel-funcion').options].find(
+    (opcion) => opcion.value === funcionAnterior && !opcion.disabled
+  );
+  if (opcionFuncion) $('#sel-funcion').value = funcionAnterior;
+  cambiarFuncion();
 }
 
 function seleccionarObraPorNombre(nombre) {
@@ -687,6 +1075,10 @@ function renderMapa() {
   }
 
   const ocupadas = butacasOcupadas(reserva.funcionId);
+  if (!ocupadas) {
+    mapa.textContent = 'No se pudieron cargar las reservas locales.';
+    return;
+  }
 
   FILAS.forEach((fila, indice) => {
     // Título de zona al comenzar cada zona
@@ -734,6 +1126,10 @@ function renderMapa() {
 
 /* --- Interacción con una butaca --- */
 function alternarButaca(boton) {
+  if (!currentProfile) {
+    mostrarEstado('Inicia sesión para seleccionar butacas.', true);
+    return;
+  }
   const id = boton.dataset.id;
 
   if (reserva.seleccion.has(id)) {
@@ -813,8 +1209,22 @@ function validarNombre() {
 }
 
 /* --- Confirmación --- */
-async function confirmarReserva(evento) {
+function generarCodigoReserva(tickets) {
+  const caracteres = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let codigo;
+  do {
+    const bytes = window.crypto.getRandomValues(new Uint8Array(8));
+    codigo = `TUCB-${Array.from(bytes, (byte) => caracteres[byte & 31]).join('')}`;
+  } while (tickets.some((ticket) => ticket.codigo === codigo));
+  return codigo;
+}
+
+function confirmarReserva(evento) {
   evento.preventDefault();
+  if (!currentProfile) {
+    mostrarEstado('Inicia sesión para confirmar una reserva.', true);
+    return;
+  }
 
   if (!reserva.funcionId || reserva.seleccion.size === 0) {
     mostrarEstado('Selecciona al menos una butaca.', true);
@@ -824,29 +1234,52 @@ async function confirmarReserva(evento) {
 
   const nombre = $('#nombre').value;
   const asientos = [...reserva.seleccion].sort(ordenarButacas);
-  const total = asientos.reduce((suma, id) => suma + infoButaca(id).precio, 0);
-
-  const codigo = 'TUCB-' + hash(reserva.funcionId + asientos.join() + nombre + Date.now())
-    .toString(36).toUpperCase().slice(0, 6);
-
-  if (window.TeatroDatabase?.configured) {
-    const resultado = await window.TeatroDatabase.crearReserva({
-      funcionId: reserva.funcionId,
-      nombre,
-      codigo,
-      asientos
-    });
-    if (!resultado.ok) {
-      mostrarEstado(`No se pudo guardar la reserva: ${resultado.error}`, true);
-      return;
-    }
-  } else {
-    mostrarEstado('Supabase no está configurado.', true);
+  const ocupadas = butacasOcupadas(reserva.funcionId);
+  if (!ocupadas) return;
+  const yaOcupada = asientos.find((asiento) => ocupadas.has(asiento));
+  if (yaOcupada) {
+    mostrarEstado(`La butaca ${yaOcupada} ya no está disponible. Actualiza la selección.`, true);
+    reserva.seleccion.delete(yaOcupada);
+    renderMapa();
+    actualizarResumen();
     return;
   }
 
+  let tickets;
+  try {
+    tickets = leerTicketsLocales();
+  } catch (error) {
+    mostrarEstado(error.message, true);
+    return;
+  }
+
+  const total = asientos.reduce((suma, id) => suma + infoButaca(id).precio, 0);
+  let codigo;
+  try {
+    codigo = generarCodigoReserva(tickets);
+  } catch (error) {
+    mostrarEstado('No se pudo generar el código de reserva en este navegador.', true);
+    return;
+  }
+
+  const guardado = guardarTicket({
+    origen: 'local',
+    usuarioId: currentProfile.id,
+    estado: 'confirmada',
+    codigo,
+    funcionId: reserva.funcionId,
+    obra: reserva.obra,
+    funcion: reserva.funcion,
+    asientos,
+    nombre,
+    total,
+    fecha: new Date().toISOString()
+  });
+  if (!guardado.ok) {
+    mostrarEstado(guardado.error, true);
+    return;
+  }
   toast(`Reserva ${codigo} confirmada`);
-  renderMisReservas();
 
   reserva.seleccion.clear();
   guardarSeleccion();
@@ -884,9 +1317,10 @@ function initReserva() {
     if (boton && !boton.disabled) alternarButaca(boton);
   });
 
-  // Al pulsar "Reservar butacas" en la cartelera se preselecciona la obra
-  $$('.btn[data-obra]').forEach((boton) => {
-    boton.addEventListener('click', () => seleccionarObraPorNombre(boton.dataset.obra));
+  // Delegated handling also supports works created later by an administrator.
+  $('.cartelera-grid').addEventListener('click', (evento) => {
+    const boton = evento.target.closest('.btn[data-obra]');
+    if (boton) seleccionarObraPorNombre(boton.dataset.obra);
   });
 
   $('#nombre').addEventListener('input', () => {
@@ -904,16 +1338,13 @@ function initReserva() {
     mostrarEstado('');
   });
 
-  $('#btn-reiniciar').addEventListener('click', () => {
-    if (!reserva.funcionId) return;
-    const reservas = leerStorage(CLAVE_RESERVAS, {});
-    delete reservas[reserva.funcionId];
-    guardarStorage(CLAVE_RESERVAS, reservas);
-    reserva.seleccion.clear();
-    guardarSeleccion();
+  reservationListenersReady = true;
+  window.addEventListener('storage', (evento) => {
+    if (evento.key !== CLAVE_TICKETS) return;
     renderMapa();
     actualizarResumen();
-    mostrarEstado('Reservas de esta función reiniciadas.');
+    renderMisReservas();
+    actualizarFormResena();
   });
 }
 /* ===== Header: se oculta al bajar y reaparece al subir ===== */
@@ -975,7 +1406,8 @@ function initTooltipButacas() {
   window.addEventListener('scroll', ocultar, { passive: true });
 }
 /* ===== Inicio ===== */
-document.addEventListener('DOMContentLoaded', () => {
+async function iniciarAplicacionPublica() {
+  await sincronizarCartelera();
   initAnio();
   initNavegacion();
   initHeaderAutoOcultar();
@@ -990,4 +1422,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initResenas();
   initTalleres();
   initReveal();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  inicializarAutenticacion();
 });

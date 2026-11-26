@@ -10,7 +10,7 @@ Portal de la Compañía de Teatro UCB para difusión de cartelera, reserva de bu
 | RF | Módulo | Implementación |
 |---|---|---|
 | RF-01 | Cartelera | Fechas, sinopsis, dramaturgos, avances en video, filtros por género |
-| RF-02 | Reserva y mapa de sillas | Mapa interactivo (Disponible / Ocupada / Seleccionada), resumen en Bs, mis reservas |
+| RF-02 | Reserva y mapa de sillas | Reservas guardadas localmente por navegador; no se sincronizan entre dispositivos |
 | RF-03 | Galería y obras pasadas | `<picture>` adaptativo (WebP/JPG), lightbox, reseñas del público |
 | RF-04 | Talleres y convocatorias | Modal nativo `<dialog>`, validación, control de cupos |
 
@@ -29,6 +29,8 @@ teatro-ucb/
 ├── 404.html
 ├── css/  (variables, base, layout, components, styles)
 ├── js/main.js
+├── js/local-auth.js
+├── js/database.js
 └── assets/ (images, icons, videos)
 ​```
 
@@ -36,12 +38,26 @@ teatro-ucb/
 Abrir con la extensión **Live Server** de VS Code.
 
 ## Configuración de Supabase
-1. Crea un proyecto en Supabase.
-2. Ejecuta `schema.sql` en el SQL Editor.
-3. Copia Project URL y la clave pública `anon` desde la configuración del proyecto.
-4. Sustituye `TU_SUPABASE_URL` y `TU_SUPABASE_ANON_KEY` en `js/database.js`.
+La aplicación usa Supabase únicamente para leer la cartelera pública. La URL y la
+clave pública del proyecto están configuradas en `js/database.js`; no se usa
+Supabase Auth para iniciar sesión, registrar cuentas ni validar administradores.
 
-Sin esa configuración, el sitio continúa funcionando con almacenamiento local como respaldo.
+### Acceso y administrador
+Los usuarios y administradores se registran en el almacenamiento local del navegador.
+La primera cuenta creada desde el modo Administrador recibe ese rol; después se
+deshabilita el autorregistro de administradores. Las contraseñas se guardan como
+hashes, pero el almacenamiento local puede modificarse desde el navegador y no debe
+considerarse una protección real ni utilizarse para datos sensibles.
+
+El panel muestra la cartelera remota en modo de solo lectura y no permite guardar
+cambios. Las reservas se guardan localmente por navegador; no se sincronizan con
+Supabase ni entre dispositivos y no deben usarse para gestionar ventas reales.
+Las cuentas antiguas y los datos previamente guardados en Supabase no se eliminan
+ni se migran a este navegador.
+
+`schema.sql` conserva la configuración anterior de Supabase Auth, reservas y roles.
+No vuelvas a ejecutarlo solo para configurar cuentas locales: esta versión de la app
+no utiliza esos mecanismos de autenticación.
 
 ## Autora
 Ilsen Ariana Beltrán Soliz

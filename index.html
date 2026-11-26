@@ -18,7 +18,73 @@
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-    <header class="site-header">
+  <section id="login-screen" class="login-screen" aria-labelledby="login-title">
+    <div class="login-card">
+      <p class="login-brand">Teatro UCB</p>
+      <h1 id="login-title">Bienvenido</h1>
+      <p class="login-intro">Usuarios y administradores se guardan en este navegador; no se usa Supabase para cuentas. Este acceso local no protege datos en producción.</p>
+      <div class="login-roles" role="group" aria-label="Tipo de acceso">
+        <button type="button" class="login-role is-selected" data-auth-role="usuario" aria-pressed="true">Usuario</button>
+        <button type="button" class="login-role" data-auth-role="admin" aria-pressed="false">Administrador</button>
+      </div>
+      <form id="login-form" class="login-form">
+        <div class="campo" id="signup-name-field" hidden>
+          <label for="auth-name">Nombre</label>
+          <input id="auth-name" type="text" autocomplete="name" minlength="2">
+        </div>
+        <div class="campo">
+          <label for="auth-email">Correo electrónico</label>
+          <input id="auth-email" type="email" autocomplete="username" required>
+        </div>
+        <div class="campo">
+          <label for="auth-password">Contraseña</label>
+          <input id="auth-password" type="password" autocomplete="current-password" minlength="8" required>
+        </div>
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn" id="auth-submit">Iniciar sesión</button>
+        <button type="button" class="login-link" id="auth-signup">Crear cuenta de usuario</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="admin-panel" class="admin-panel" hidden aria-labelledby="admin-title">
+    <header class="admin-header">
+      <div>
+        <p class="admin-kicker">Teatro UCB · Administración</p>
+        <h1 id="admin-title">Panel de control</h1>
+      </div>
+      <div class="admin-header-actions">
+        <button type="button" class="btn btn--outline" id="admin-back">Ir al sitio</button>
+        <button type="button" class="btn" data-signout>Cerrar sesión</button>
+      </div>
+    </header>
+    <main class="admin-content">
+      <section class="admin-card" aria-labelledby="works-admin-title">
+        <div class="admin-section-heading">
+          <div>
+            <h2 id="works-admin-title">Obras</h2>
+            <p>Cartelera remota de solo lectura.</p>
+          </div>
+        </div>
+        <p id="admin-work-message" class="auth-message" role="status" aria-live="polite"></p>
+        <div id="admin-works-list" class="admin-list" aria-live="polite"></div>
+      </section>
+
+      <section class="admin-card" aria-labelledby="active-users-title">
+        <div class="admin-section-heading">
+          <div>
+            <h2 id="active-users-title">Cuentas activas</h2>
+            <p>Cuentas locales registradas en este navegador.</p>
+          </div>
+          <button type="button" class="btn btn--outline" id="refresh-users">Actualizar</button>
+        </div>
+        <div id="admin-users-list" class="admin-table-wrap"></div>
+        <p id="admin-users-message" class="auth-message" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </section>
+
+    <header class="site-header" id="site-header" hidden>
     <div class="container">
       <h1 class="site-title"><span aria-hidden="true">✦</span> Teatro UCB</h1>
 
@@ -33,10 +99,14 @@
           <li><a href="#talleres">Talleres</a></li>
         </ul>
       </nav>
+      <div class="account-actions">
+        <button type="button" class="btn btn--outline" id="open-admin" hidden>Administración</button>
+        <button type="button" class="btn btn--outline" data-signout>Cerrar sesión</button>
+      </div>
     </div>
   </header>   
 
-  <main id="contenido">
+  <main id="contenido" hidden>
     
         <section class="hero" aria-labelledby="hero-titulo">
       <span class="hero__drape hero__drape--izq" aria-hidden="true"></span>
@@ -219,6 +289,9 @@
           Elige la obra y la función, y selecciona tus butacas directamente en el
           mapa del teatro (máximo 6 por reserva).
         </p>
+        <p class="section__intro local-note" id="reservas-pausadas">
+          Las reservas se guardan localmente en este navegador y no se sincronizan con Supabase ni con otros dispositivos.
+        </p>
 
         <form id="form-reserva" class="reserva" novalidate>
           <div class="reserva__selectores">
@@ -269,10 +342,6 @@
               </div>
 
               <p id="resumen-estado" class="resumen__estado" role="status" aria-live="polite"></p>
-
-              <button type="button" class="enlace" id="btn-reiniciar">
-                Reiniciar reservas de esta función (demo)
-              </button>
             </aside>
           </div>
         </form>
@@ -283,7 +352,7 @@
     <section id="mis-reservas" class="section section--papel" aria-labelledby="mis-reservas-titulo">
       <div class="container">
         <h2 id="mis-reservas-titulo" class="section__title">Mis reservas</h2>
-        <p class="section__intro">Las reservas confirmadas en este navegador aparecen aquí.</p>
+        <p class="section__intro">Aquí aparecen las reservas locales de tu cuenta en este navegador.</p>
         <div id="mis-reservas-lista" class="reservas-lista"></div>
       </div>
     </section>
@@ -476,7 +545,7 @@
     </section>
   </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" id="site-footer" hidden>
     <div class="container">
       <p class="footer__logo">Teatro UCB</p>
       <p class="footer__lema">✦ Donde el telón se abre y la magia comienza ✦</p>
@@ -570,7 +639,8 @@
   <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
   <button type="button" id="btn-arriba" class="btn-arriba" aria-label="Volver arriba" hidden>↑</button>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/database.js?v=20261119"></script>
-  <script src="js/main.js?v=20261119"></script>
+  <script src="js/local-auth.js?v=20261126-local7"></script>
+  <script src="js/database.js?v=20261126-local7"></script>
+  <script src="js/main.js?v=20261126-local7"></script>
 </body>
 </html>
