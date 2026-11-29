@@ -63,7 +63,7 @@ export default function AdminTalleresPage() {
                 tablas: [
                   {
                     titulo: 'Cupos por taller',
-                    columnas: ['Taller', 'Cupos', 'Inscritos', 'Libres', 'Ingreso estimado'],
+                    columnas: ['Taller', 'Cupos', 'Inscritos', 'Libres', 'Ingreso actual'],
                     filas: resumen.map((t) => [t.nombre, t.cupos, t.inscritos, Math.max(t.cupos - t.inscritos, 0), formatearBs(t.ingresos)]),
                   },
                   { titulo: 'Participantes', columnas, filas: filtradas.map(aFila) },

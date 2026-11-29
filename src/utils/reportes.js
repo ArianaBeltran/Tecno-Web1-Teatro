@@ -37,7 +37,7 @@ export function resumenGeneral(tickets) {
     canceladas: canceladas.length,
     ingresos,
     entradas,
-    ticketPromedio: confirmadas.length ? ingresos / confirmadas.length : 0,
+    ticketPromedio: entradas ? ingresos / entradas : 0,
     tasaCancelacion: tickets.length ? canceladas.length / tickets.length : 0,
     ocupacionPromedio: funciones ? entradas / (funciones * TOTAL_BUTACAS) : 0,
     compradores: new Set(confirmadas.map((t) => t.usuarioId)).size,
@@ -74,6 +74,32 @@ export function ocupacionPorFuncion(tickets) {
     });
   return [...mapa.values()]
     .map((f) => ({ ...f, ocupacion: f.entradas / TOTAL_BUTACAS, libres: TOTAL_BUTACAS - f.entradas }))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+/**
+ * Ocupación e ingresos de cada función programada, incluidas las que no tienen ventas.
+ * `obras` viene de listarObrasAdmin() (cada obra trae sus funciones).
+ */
+export function reporteFunciones(obras, tickets) {
+  const confirmadas = tickets.filter((t) => t.estado === 'confirmada');
+  return obras
+    .flatMap((obra) =>
+      obra.funciones.map((f) => {
+        const ventas = confirmadas.filter((t) => t.funcionId === f.id);
+        const entradas = sumar(ventas, (t) => t.asientos.length);
+        return {
+          funcionId: f.id,
+          obra: obra.nombre,
+          fecha: f.fecha,
+          sala: f.sala,
+          entradas,
+          libres: TOTAL_BUTACAS - entradas,
+          ocupacion: entradas / TOTAL_BUTACAS,
+          ingresos: sumar(ventas, (t) => t.total),
+        };
+      }),
+    )
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 

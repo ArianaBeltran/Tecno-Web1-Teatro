@@ -81,7 +81,23 @@ export async function eliminarObra(id) {
   await ejecutar(requerirSupabase().from('obras').delete().eq('id', id));
 }
 
+/** Ventana mínima entre funciones de una misma sala (evita choques de horario). */
+const VENTANA_SALA_MS = 2 * 60 * 60 * 1000;
+
 export async function crearFuncion(obraId, fechaIso, sala = SALA) {
+  const db = requerirSupabase();
+  const momento = new Date(fechaIso).getTime();
+  const cercanas = await ejecutar(
+    db
+      .from('funciones')
+      .select('id,fecha_hora')
+      .eq('sala', sala)
+      .gte('fecha_hora', new Date(momento - VENTANA_SALA_MS).toISOString())
+      .lte('fecha_hora', new Date(momento + VENTANA_SALA_MS).toISOString()),
+  );
+  if (cercanas.length) {
+    throw new Error('Ya hay una función en esa sala a menos de 2 horas de ese horario. Elige otra hora.');
+  }
   const [funcion] = await ejecutar(
     requerirSupabase().from('funciones').insert({ obra_id: obraId, fecha_hora: fechaIso, sala }).select('id,fecha_hora,sala'),
   );

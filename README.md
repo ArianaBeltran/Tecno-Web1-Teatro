@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| 🌐 **Demo** | https://noelcondori-cloud.github.io/teatro-ucb/ |
+| 🌐 **Demo** | https://arianabeltran.github.io/Tecno-Web1-Teatro/ |
 | 📦 **Repositorio** | https://github.com/ArianaBeltran/Tecno-Web1-Teatro |
 | 🧑‍🏫 **Docente** | Ing. M.Sc. Miguel Angel Pacheco Arteaga |
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import { Cargando, EstadoError, EstadoVacio } from '../../components/ui/Estados.jsx';
 import Modal from '../../components/ui/Modal.jsx';
-import { CLASIFICACIONES, GENEROS, SALA } from '../../config/constants.js';
+import { CLASIFICACIONES, GENEROS, SALA, TOTAL_BUTACAS } from '../../config/constants.js';
 import { useObras, useToast } from '../../hooks/useContexto.js';
 import { useCarga } from '../../hooks/useCarga.js';
 import {
@@ -14,8 +14,11 @@ import {
   listarObrasAdmin,
   subirArchivo,
 } from '../../services/obrasService.js';
+import { descargarCsv, descargarReportePdf } from '../../services/pdf.js';
+import { reservasAdmin } from '../../services/reservasService.js';
 import { deInputLocal, esPasada, fechaLarga, fechaTabla } from '../../utils/fechas.js';
-import { capitalizar, slugify } from '../../utils/texto.js';
+import { porcentaje, reporteFunciones } from '../../utils/reportes.js';
+import { capitalizar, formatearBs, slugify } from '../../utils/texto.js';
 
 const cargar = () => listarObrasAdmin();
 
@@ -370,6 +373,63 @@ export default function AdminObrasPage() {
     }
   };
 
+  /** Reporte de obras y ocupación por función (PDF o CSV), con las compras confirmadas. */
+  const exportarReporte = async (formato) => {
+    try {
+      const reservas = await reservasAdmin();
+      const funciones = reporteFunciones(obras, reservas);
+      const ingresos = funciones.reduce((acc, f) => acc + f.ingresos, 0);
+      const entradas = funciones.reduce((acc, f) => acc + f.entradas, 0);
+      const columnasFunciones = ['Obra', 'Función', 'Sala', 'Vendidas', 'Libres', 'Ocupación', 'Ingresos (Bs)'];
+      const fecha = new Date().toISOString().slice(0, 10);
+
+      if (formato === 'csv') {
+        await descargarCsv(
+          columnasFunciones,
+          funciones.map((f) => [f.obra, fechaTabla(f.fecha), f.sala, f.entradas, f.libres, f.ocupacion, f.ingresos]),
+          `obras-y-funciones-${fecha}.csv`,
+        );
+        return;
+      }
+
+      await descargarReportePdf({
+        titulo: 'Obras y funciones',
+        horizontal: true,
+        descripcion: `${obras.length} obras · ${funciones.length} funciones programadas · datos de compras confirmadas.`,
+        indicadores: [
+          { etiqueta: 'Obras publicadas', valor: obras.filter((o) => o.activo).length },
+          { etiqueta: 'Funciones programadas', valor: funciones.length },
+          { etiqueta: 'Entradas vendidas', valor: entradas },
+          { etiqueta: 'Ingresos', valor: formatearBs(ingresos) },
+          { etiqueta: 'Ocupación promedio', valor: porcentaje(funciones.length ? entradas / (funciones.length * TOTAL_BUTACAS) : 0) },
+        ],
+        tablas: [
+          {
+            titulo: 'Obras',
+            columnas: ['Obra', 'Autor', 'Género', 'Duración', 'Publicada', 'Destacada', 'Funciones próximas'],
+            filas: obras.map((o) => [
+              o.nombre,
+              o.autor,
+              capitalizar(o.genero),
+              o.duracionMin ? `${o.duracionMin} min` : '—',
+              o.activo ? 'Sí' : 'No',
+              o.destacada ? 'Sí' : 'No',
+              o.funciones.filter((f) => !esPasada(f.fecha)).length,
+            ]),
+          },
+          {
+            titulo: 'Ocupación por función',
+            columnas: columnasFunciones,
+            filas: funciones.map((f) => [f.obra, fechaTabla(f.fecha), f.sala, f.entradas, f.libres, porcentaje(f.ocupacion), formatearBs(f.ingresos)]),
+          },
+        ],
+        archivo: `obras-y-funciones-${fecha}.pdf`,
+      });
+    } catch (e) {
+      toast.error(`No se pudo generar el reporte: ${e.message}`);
+    }
+  };
+
   const obraFunciones = funcionesDe ? obras.find((o) => o.id === funcionesDe) : null;
 
   if (cargando && !datos) return <Cargando texto="Cargando obras…" />;
@@ -385,6 +445,12 @@ export default function AdminObrasPage() {
           </p>
         </div>
         <div className="admin__acciones">
+          <button type="button" className="btn btn--outline btn--chico" onClick={() => exportarReporte('pdf')} disabled={obras.length === 0}>
+            ⬇ PDF
+          </button>
+          <button type="button" className="btn btn--outline btn--chico" onClick={() => exportarReporte('csv')} disabled={obras.length === 0}>
+            ⬇ Excel (CSV)
+          </button>
           <button type="button" className="btn btn--chico" onClick={() => setEditando('nueva')}>
             + Nueva obra
           </button>
