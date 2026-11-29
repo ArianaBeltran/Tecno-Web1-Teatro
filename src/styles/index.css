@@ -1,0 +1,11 @@
+/* =========================================================
+   index.css — Archivo unificador (Plantilla B del pliego)
+   El orden importa: tokens → reset → estructura → componentes → módulos.
+   ========================================================= */
+@import './variables.css';
+@import './base.css';
+@import './layout.css';
+@import './components.css';
+@import './pages.css';
+@import './tienda.css';
+@import './admin.css';

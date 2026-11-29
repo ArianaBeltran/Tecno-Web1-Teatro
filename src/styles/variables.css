@@ -1,0 +1,57 @@
+/* =========================================================
+   variables.css — Tokens de diseño del Teatro UCB
+   Paleta exigida por el pliego: fondo nocturno #121212,
+   telón borgoña #800020 y dorado #D4AF37.
+   Breakpoints (mobile-first): 600px · 768px · 960px
+   ========================================================= */
+:root {
+  /* Colores base */
+  --color-bg: #121212;
+  --color-primary: #800020;
+  --color-primary-dark: #4d0013;
+  --color-secondary: #d4af37;
+  --color-surface: #1e1e1e;
+  --color-text: #f5f0e6;
+  --color-text-muted: #b8b2a3;
+  --color-error: #ff8a80;
+  --color-exito: #81c784;
+  --color-info: #90caf9;
+
+  /* Papel y tinta (secciones claras) */
+  --gold: #d4af37;
+  --paper: #f1e5cc;
+  --paper-light: #f8f0dc;
+  --ink: #2b1a14;
+  --ink-soft: #5a4636;
+  --ornament: #d4af37;
+
+  /* Zonas de la sala (RF-02) */
+  --zona-vip: #b5173f;
+  --zona-platea: #2a7d4f;
+  --zona-balcon: #3a6fb0;
+  --seat-occupied: #5a5a5a;
+  --seat-selected: var(--gold);
+  --seat: clamp(19px, calc((100vw - 72px) / 14.5), 34px);
+
+  /* Tipografía */
+  --font-main: 'Arial', 'Helvetica Neue', sans-serif;
+  --font-title: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-script: 'Pinyon Script', 'Brush Script MT', cursive;
+
+  /* Espaciado y forma */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 2rem;
+  --space-xl: 4rem;
+  --radius: 8px;
+  --max-width: 1100px;
+  --header-height: 64px;
+
+  /* Efectos */
+  --shadow-gold: 0 8px 24px rgba(212, 175, 55, 0.18);
+  --transition: 0.3s ease;
+
+  /* Textura de papel (ruido SVG) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

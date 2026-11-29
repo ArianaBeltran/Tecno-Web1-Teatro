@@ -1,0 +1,1114 @@
+/* =========================================================
+   pages.css — Estilos por módulo funcional (mobile-first)
+   RF-01 Cartelera · RF-02 Reservas · RF-03 Galería · RF-04 Talleres
+   ========================================================= */
+
+/* ---------- Inicio ---------- */
+.proximas,
+.accesos {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.proxima {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.proxima__fecha {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+
+.proxima__obra {
+  font-size: 1.3rem;
+}
+
+.proxima .btn {
+  margin-top: var(--space-sm);
+}
+
+.acceso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  height: 100%;
+  color: var(--color-text);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.acceso:hover {
+  text-decoration: none;
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-gold);
+}
+
+.acceso__icono {
+  font-size: 2rem;
+}
+
+.acceso__titulo {
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.acceso__texto {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 600px) {
+  .accesos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .proximas {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .accesos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ---------- RF-01: Cartelera ---------- */
+.filtros-cartelera {
+  display: grid;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.campo--buscar {
+  width: min(100%, 420px);
+  margin: 0 auto;
+}
+
+.filtros__total {
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.cartelera-grid {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 768px) {
+  .cartelera-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.obra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.obra:hover {
+  transform: translateY(-6px);
+}
+
+.obra__poster {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 3px double var(--gold);
+  border-radius: var(--radius);
+}
+
+.obra__poster::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  pointer-events: none;
+}
+
+.obra__poster--1 { background: linear-gradient(135deg, #800020, #1a0008); }
+.obra__poster--2 { background: linear-gradient(135deg, #2b2b3a, #0b0b10); }
+.obra__poster--3 { background: linear-gradient(135deg, #5a3d1a, #140d05); }
+.obra__poster--4 { background: linear-gradient(135deg, #8a6d12, #1a1403); }
+
+.obra__emoji {
+  font-size: 4rem;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+}
+
+.obra__genero {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  z-index: 1;
+  padding: 0.15rem 0.75rem;
+  font-family: var(--font-title);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #121212;
+  background: var(--gold);
+  border-radius: 999px;
+}
+
+.obra__titulo {
+  font-size: 1.5rem;
+}
+
+.obra__titulo a {
+  color: inherit;
+}
+
+.obra__autor {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.obra__proxima {
+  margin-top: var(--space-xs);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+
+.funciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.funciones li {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.82rem;
+  background: rgba(128, 0, 32, 0.07);
+  border: 1px solid rgba(128, 0, 32, 0.35);
+  border-radius: var(--radius);
+}
+
+.funciones li.is-past {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.funciones .funciones__mas {
+  font-style: italic;
+  background: transparent;
+}
+
+.funciones__vacio {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.obra__acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+  margin-top: auto;
+}
+
+/* ---------- Detalle de obra ---------- */
+.migas {
+  margin-bottom: var(--space-lg);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.detalle__grid {
+  display: grid;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+
+.trailer {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+}
+
+.trailer--vacio {
+  display: grid;
+  place-content: center;
+  gap: var(--space-sm);
+  font-size: 2rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.trailer--vacio p {
+  font-size: 0.95rem;
+}
+
+.detalle__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.obra__poster--mini {
+  display: none;
+}
+
+.detalle__meta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.detalle__titulo {
+  font-size: clamp(2rem, 8vw, 3rem);
+}
+
+.detalle__sinopsis {
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.detalle__funciones h2 {
+  margin-bottom: var(--space-md);
+  font-size: 1.6rem;
+}
+
+.funciones-detalle {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.funciones-detalle li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: var(--radius);
+}
+
+.funciones-detalle li.is-past {
+  opacity: 0.55;
+}
+
+@media (min-width: 960px) {
+  .detalle__grid {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+  }
+
+  .funciones-detalle {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- RF-02: Reserva y mapa de butacas ---------- */
+.reserva__selectores {
+  display: grid;
+  gap: 0 var(--space-md);
+  margin-bottom: var(--space-sm);
+}
+
+@media (min-width: 600px) {
+  .reserva__selectores {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.reserva__layout {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 960px) {
+  .reserva__layout {
+    grid-template-columns: 1fr 340px;
+    align-items: start;
+  }
+
+  .reserva__resumen {
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+  }
+}
+
+.reserva__mapa {
+  padding: var(--space-md) 0.75rem;
+  background: radial-gradient(ellipse at 50% 0%, #4a0a1a 0%, #1a0a0e 70%);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: var(--radius);
+}
+
+.escenario {
+  width: 80%;
+  margin: 0 auto var(--space-md);
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-align: center;
+  text-transform: uppercase;
+  color: #121212;
+  background: linear-gradient(var(--gold), #a88a22);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  box-shadow: 0 10px 30px rgba(212, 175, 55, 0.35);
+}
+
+.mapa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: var(--space-xs);
+}
+
+.zona-titulo {
+  margin: 0.6rem 0 0.1rem;
+  font-family: var(--font-script);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.zona-titulo:first-child {
+  margin-top: 0;
+}
+
+.zona-titulo[data-zona='vip'] { color: #ff7b9c; }
+.zona-titulo[data-zona='platea'] { color: #6fcf97; }
+.zona-titulo[data-zona='balcon'] { color: #7fb2ee; }
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.fila__letra {
+  width: 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.seat {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--seat);
+  height: var(--seat);
+  padding: 0;
+  font-size: calc(var(--seat) * 0.38);
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px 8px 3px 3px;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+.seat[data-zona='vip'] { --zona-color: var(--zona-vip); }
+.seat[data-zona='platea'] { --zona-color: var(--zona-platea); }
+.seat[data-zona='balcon'] { --zona-color: var(--zona-balcon); }
+
+.seat--pasillo {
+  margin-left: calc(var(--seat) / 2);
+}
+
+.seat--disponible {
+  background: var(--zona-color, #2e7d32);
+}
+
+.seat--disponible:hover {
+  filter: brightness(1.25);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+}
+
+.seat--seleccionada {
+  color: #121212;
+  background: var(--seat-selected);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.85);
+  transform: scale(1.08);
+}
+
+.seat--ocupada {
+  background: var(--seat-occupied);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.seat--muestra {
+  --seat: 20px;
+  cursor: default;
+  transform: none;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm) var(--space-md);
+  margin-top: var(--space-md);
+  font-size: 0.82rem;
+}
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+@media (min-width: 600px) {
+  .reserva__mapa {
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .mapa,
+  .fila {
+    gap: 5px;
+  }
+
+  .fila__letra {
+    width: 1.4rem;
+  }
+}
+
+/* Resumen */
+.reserva__resumen h2 {
+  margin-bottom: var(--space-sm);
+  font-size: 1.4rem;
+}
+
+.resumen__obra {
+  font-weight: 700;
+}
+
+.resumen__funcion {
+  margin-bottom: var(--space-md);
+  color: var(--color-text-muted);
+}
+
+.resumen__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm) 0;
+  font-size: 0.9rem;
+  border-block: 1px dashed #555;
+}
+
+.resumen__lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.resumen__lista .vacio {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.resumen__total {
+  margin-bottom: var(--space-md);
+  font-size: 1.2rem;
+}
+
+.resumen__total strong {
+  color: var(--gold);
+}
+
+.resumen__nota {
+  margin-bottom: var(--space-md);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.resumen__acciones {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-sm);
+}
+
+.resumen__estado {
+  margin-top: var(--space-md);
+  font-size: 0.9rem;
+}
+
+.resumen__estado.is-error {
+  color: var(--color-error);
+}
+
+.confirmacion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  background: rgba(129, 199, 132, 0.1);
+  border: 1px solid var(--color-exito);
+  border-radius: var(--radius);
+}
+
+.confirmacion__titulo {
+  font-weight: 700;
+  color: var(--color-exito);
+}
+
+.confirmacion__codigo {
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2px;
+  color: var(--gold);
+}
+
+/* Mis reservas */
+.reservas-lista {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (min-width: 768px) {
+  .reservas-lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .reservas-lista {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border-left: 6px solid var(--color-secondary) !important;
+}
+
+.ticket__codigo {
+  font-family: 'Courier New', monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--color-secondary);
+}
+
+.ticket__obra {
+  font-size: 1.2rem;
+}
+
+.ticket__datos {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+
+.ticket__total {
+  font-weight: 700;
+}
+
+.ticket .btn {
+  align-self: flex-start;
+  margin-top: var(--space-sm);
+}
+
+.ticket--cancelada,
+.ticket--realizada {
+  opacity: 0.7;
+}
+
+.historial {
+  margin-top: var(--space-lg);
+}
+
+.historial > summary {
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+}
+
+/* ---------- RF-03: Galería y reseñas ---------- */
+.galeria-grid {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 600px) {
+  .galeria-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .galeria-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.pasada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+}
+
+.pasada__titulo {
+  font-size: 1.15rem;
+}
+
+.pasada__foto {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  cursor: zoom-in;
+}
+
+.pasada__foto img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.pasada__foto:hover img {
+  transform: scale(1.07);
+}
+
+.lightbox {
+  --color-text: #f5f0e6;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-md);
+  color: var(--color-text);
+  background: rgba(0, 0, 0, 0.94);
+  border: none;
+}
+
+.lightbox[open] {
+  display: grid;
+  place-items: center;
+}
+
+.lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.lightbox figure {
+  max-width: min(92vw, 1000px);
+  text-align: center;
+}
+
+.lightbox img {
+  max-height: 72vh;
+  margin-inline: auto;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+}
+
+.lightbox figcaption {
+  margin-top: var(--space-md);
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+  color: var(--gold);
+}
+
+.lightbox__cerrar,
+.lightbox__nav {
+  position: absolute;
+  z-index: 1;
+  width: 46px;
+  height: 46px;
+  font-size: 1.4rem;
+  color: #fff;
+  background: rgba(128, 0, 32, 0.85);
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+}
+
+.lightbox__cerrar:hover,
+.lightbox__nav:hover {
+  color: #121212;
+  background: var(--gold);
+}
+
+.lightbox__cerrar {
+  top: var(--space-md);
+  right: var(--space-md);
+}
+
+.lightbox__nav {
+  bottom: var(--space-lg);
+}
+
+.lightbox__nav--prev {
+  left: calc(50% - 56px);
+}
+
+.lightbox__nav--next {
+  right: calc(50% - 56px);
+}
+
+@media (min-width: 768px) {
+  .lightbox__nav {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  .lightbox__nav--prev {
+    left: var(--space-md);
+  }
+
+  .lightbox__nav--next {
+    right: var(--space-md);
+  }
+}
+
+.resenas__cabecera {
+  margin-bottom: var(--space-lg);
+  text-align: center;
+}
+
+.resenas__promedio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  font-size: 1.1rem;
+}
+
+.resenas__numero {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+
+.resenas__promedio small {
+  color: var(--color-text-muted);
+}
+
+.estrellas-lectura {
+  letter-spacing: 2px;
+  color: var(--gold);
+}
+
+.section--papel .estrellas-lectura {
+  color: #b8860b;
+}
+
+.resenas__lista {
+  display: grid;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+@media (min-width: 768px) {
+  .resenas__lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.resena {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.resena__texto {
+  font-style: italic;
+}
+
+.resena__pie {
+  margin-top: auto;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.resena--nueva {
+  border-color: var(--color-secondary) !important;
+}
+
+.resenas__nueva {
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid #b99b5b;
+  border-radius: var(--radius);
+}
+
+.resenas__nueva h3 {
+  margin-bottom: var(--space-md);
+  font-size: 1.3rem;
+}
+
+.form-resena {
+  max-width: 560px;
+}
+
+/* Estrellas con radios nativos (5 → 1, invertidas con row-reverse) */
+.estrellas {
+  padding: 0;
+  border: none;
+}
+
+.estrellas__grupo {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+.estrellas__grupo input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.estrellas__grupo label {
+  padding: 0 3px;
+  font-size: 2.2rem;
+  line-height: 1.1;
+  color: #b8a98a;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.estrellas__grupo label:hover,
+.estrellas__grupo label:hover ~ label,
+.estrellas__grupo input:checked ~ label {
+  color: #b8860b;
+}
+
+.estrellas__grupo input:focus-visible + label {
+  outline: 3px solid var(--color-primary);
+  border-radius: 4px;
+}
+
+/* ---------- RF-04: Talleres ---------- */
+.talleres-grid {
+  display: grid;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+@media (min-width: 768px) {
+  .talleres-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .talleres-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.taller {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.taller__icono {
+  font-size: 2.4rem;
+}
+
+.taller__nombre {
+  font-size: 1.3rem;
+}
+
+.taller__descripcion {
+  color: var(--color-text-muted);
+}
+
+.taller__datos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: var(--space-sm) 0;
+  font-size: 0.9rem;
+  border-block: 1px dashed rgba(60, 30, 10, 0.35);
+}
+
+.taller__cupos {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+
+.taller.is-agotado .taller__cupos {
+  color: var(--color-error);
+}
+
+.barra {
+  height: 8px;
+  overflow: hidden;
+  background: #d8c6a0;
+  border-radius: 999px;
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), var(--gold));
+  transition: width 0.6s ease;
+}
+
+.taller .btn {
+  margin-top: auto;
+}
+
+.convocatoria {
+  text-align: center;
+  background: repeating-linear-gradient(135deg, rgba(128, 0, 32, 0.06) 0 12px, transparent 12px 24px), var(--paper-light);
+}
+
+.convocatoria h2 {
+  margin-bottom: var(--space-sm);
+  font-size: 1.4rem;
+}
+
+/* ---------- Ingreso ---------- */
+.login {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - var(--header-height));
+  padding: 2rem 0.75rem;
+  background: radial-gradient(ellipse at top, rgba(128, 0, 32, 0.35), transparent 55%), #111;
+}
+
+.login-card {
+  --color-secondary: var(--gold);
+  width: min(100%, 440px);
+  padding: 1.5rem;
+  background: #191716;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+
+.login-brand {
+  font-family: var(--font-script);
+  font-size: 1.8rem;
+  color: var(--gold);
+}
+
+.login-card h1 {
+  font-size: clamp(1.8rem, 7vw, 2.4rem);
+  color: #f6ead0;
+}
+
+.login-intro {
+  margin: 0.4rem 0 1.2rem;
+  color: var(--color-text-muted);
+}
+
+.login-modos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1.2rem;
+}
+
+.login-modo {
+  min-height: 44px;
+  color: #f6ead0;
+  background: #211e19;
+  border: 1px solid #554627;
+  border-radius: 7px;
+}
+
+.login-modo.is-selected {
+  font-weight: 700;
+  color: #17130a;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.login-form .btn,
+.login-acciones .btn {
+  width: 100%;
+}
+
+.login-acciones {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.auth-message {
+  margin-bottom: var(--space-md);
+  font-size: 0.9rem;
+}
+
+.auth-message.is-error {
+  color: var(--color-error);
+}
+
+.login-nota {
+  margin-top: var(--space-md);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 600px) {
+  .login-card {
+    padding: 2.5rem;
+  }
+}
+
+/* ---------- 404 ---------- */
+.no-encontrada {
+  text-align: center;
+}
+
+.no-encontrada__codigo {
+  font-family: var(--font-title);
+  font-size: clamp(4rem, 20vw, 8rem);
+  line-height: 1;
+  color: var(--color-primary);
+  text-shadow: 0 0 30px rgba(212, 175, 55, 0.35);
+}
+
+/* ---------- Modales dentro de secciones claras ----------
+   El <dialog> vive en el DOM de la sección "papel", pero se pinta en la capa
+   superior: se fuerzan los colores nocturnos para sus campos. */
+dialog.modal .campo input,
+dialog.modal .campo select,
+dialog.modal .campo textarea {
+  color: var(--color-text);
+  background: #121212;
+  border-color: #3a3a3a;
+}
+
+dialog.modal .campo input:focus,
+dialog.modal .campo select:focus,
+dialog.modal .campo textarea:focus {
+  border-color: var(--gold);
+}
+
+dialog.modal .campo .is-invalid {
+  border-color: var(--color-error);
+}
