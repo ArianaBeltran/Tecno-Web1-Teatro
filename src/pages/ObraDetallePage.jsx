@@ -57,7 +57,7 @@ export default function ObraDetallePage() {
             <p className="detalle__autor">de {obra.autor}</p>
             <ul className="detalle__datos">
               <li>📍 {proxima?.sala ?? 'Auditorio UCB · La Paz'}</li>
-              <li>🗓️ {proxima ? `Próxima función: ${fechaLarga(proxima.fecha)}` : 'Temporada finalizada'}</li>
+              <li>🗓️ {proxima ? `Próxima función: ${fechaLarga(proxima.fecha)}` : obra.funciones.length ? 'Temporada finalizada' : 'Funciones próximamente'}</li>
             </ul>
             {proxima && (
               <a className="btn btn--comprar" href="#funciones-titulo">

@@ -80,6 +80,34 @@
   padding: 1.25rem 0.75rem 3rem;
 }
 
+/* Móvil: la columna ocupa solo el ancho de la pantalla; las tablas y paneles desplazan su contenido dentro de sí mismos */
+@media (max-width: 959px) {
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  .panel {
+    overflow-x: auto;
+  }
+
+  .admin__cabecera > div,
+  .admin-filtros > * {
+    min-width: 0;
+  }
+
+  .admin-filtros__fecha {
+    flex: 1 1 140px;
+  }
+
+  .admin-filtros input,
+  .admin-filtros select {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 @media (min-width: 960px) {
   .admin {
     grid-template-columns: 250px 1fr;

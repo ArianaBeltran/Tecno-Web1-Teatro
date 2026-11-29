@@ -4,6 +4,9 @@ import { PRECIO_DESDE } from '../../utils/butacas.js';
 import { fechaCorta, proximaFuncion } from '../../utils/fechas.js';
 import { capitalizar } from '../../utils/texto.js';
 
+/** Texto cuando la obra no tiene una función futura: distingue "aún sin fechas" de "ya terminó". */
+const estadoSinFunciones = (obra) => (obra.funciones.length ? 'Temporada finalizada' : 'Funciones próximamente');
+
 const dia = new Intl.DateTimeFormat('es-BO', { timeZone: ZONA_HORARIA, day: '2-digit' });
 const mes = new Intl.DateTimeFormat('es-BO', { timeZone: ZONA_HORARIA, month: 'short' });
 
@@ -39,7 +42,7 @@ export default function EventoCard({ obra }) {
         </h3>
         <p className="evento__autor">{obra.autor}</p>
         <p className="evento__lugar">📍 {proxima?.sala ?? 'Auditorio UCB · La Paz'}</p>
-        <p className="evento__cuando">{proxima ? `🗓️ ${fechaCorta(proxima.fecha)}` : 'Temporada finalizada'}</p>
+        <p className="evento__cuando">{proxima ? `🗓️ ${fechaCorta(proxima.fecha)}` : estadoSinFunciones(obra)}</p>
         <div className="evento__pie">
           <p className="evento__precio">
             <small>Desde</small> Bs {PRECIO_DESDE}
@@ -50,7 +53,7 @@ export default function EventoCard({ obra }) {
             </Link>
           ) : (
             <span className="btn btn--chico is-disabled" aria-disabled="true">
-              Agotado
+              {obra.funciones.length ? 'Finalizada' : 'Próximamente'}
             </span>
           )}
         </div>
