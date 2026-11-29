@@ -86,7 +86,7 @@ Tecno-Web1-Teatro/
     ├── main.jsx               # Monta <App/> con Router y Providers
     ├── App.jsx                # Mapa de rutas
     ├── config/                # Variables de entorno y reglas de negocio
-    ├── services/              # Capa de datos: apiClient, obrasService, authService, storage
+    ├── services/              # Capa de datos: obrasService, authService, storage
     ├── context/               # Providers: Auth, Obras (API), Reservas, Toast
     ├── hooks/                 # Custom hooks reutilizables
     ├── components/
@@ -171,7 +171,7 @@ Header: apikey: <clave publishable>
 ```
 
 - La clave *publishable* va **solo** en el header `apikey`: las claves nuevas de Supabase no son JWT y se rechazan en `Authorization`. Las políticas RLS de `supabase/schema.sql` permiten únicamente lectura pública de `obras` y `funciones`.
-- `apiClient.getJson()` corta la petición a los **8 s**, la cancela si el componente se desmonta y convierte cada fallo (red, tiempo agotado, 401/403, 5xx) en un `ApiError` con un mensaje claro para el usuario.
+- `useFetch` cancela la petición con `AbortController` si el componente se desmonta o se vuelve a pedir, y `recargar()` permite reintentar desde el aviso de error.
 - **Estados visibles en la interfaz:**
 
 | Situación | Lo que ve el usuario |

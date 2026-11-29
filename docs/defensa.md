@@ -30,7 +30,7 @@ Estructura según la ficha de evaluación de la Unidad III. Antes de empezar:
 |---|---|
 | `src/App.jsx` | Rutas anidadas con un `Layout` común, ruta dinámica `/cartelera/:slug` y ruta protegida con `RequireAuth`. |
 | `src/context/AppProviders.jsx` | Estado global con Context: avisos → sesión → cartelera → reservas. |
-| `src/services/apiClient.js` | `fetch` con `async/await`, *timeout* de 8 s, `AbortController` y errores traducidos. |
+| `src/services/obrasService.js` | Consulta a Supabase con `async/await` y, si falla, muestra la última copia guardada en localStorage. |
 | `src/hooks/useFetch.js` | Custom hook con los estados `loading / success / error` y `recargar()`. |
 | `src/context/ObrasProvider.jsx` | Decide la fuente de datos: API, caché, respaldo o modo local. |
 | `src/hooks/useSeleccionButacas.js` | Toda la lógica del mapa fuera del componente: ocupadas, límite, total y persistencia. |
@@ -62,7 +62,7 @@ Los Signals (Angular, Solid, Preact, Vue con `ref`) son valores reactivos que av
 Que la interfaz se actualice sola cuando cambian los datos. En la app: al elegir una butaca cambia el estado, y React vuelve a renderizar el mapa, el resumen y el total, sin manipular el DOM a mano.
 
 **¿Cómo manejan la asincronía?**
-Con `fetch` y `async/await` en `apiClient.js`. `useFetch` ejecuta la petición en un `useEffect`, guarda `status`, `data` y `error`, y cancela con `AbortController` si el componente se desmonta (evita actualizar un componente que ya no existe). Hay *timeout* de 8 s y manejo de errores con `try/catch`.
+Con `async/await` en `obrasService.js` (cliente de Supabase). `useFetch` ejecuta la petición en un `useEffect`, guarda `status`, `data` y `error`, y cancela con `AbortController` si el componente se desmonta. Si la carga falla, `ObrasProvider` muestra la última copia guardada.
 
 **¿Cómo manejan el estado?**
 - **Local** (`useState`): selección del lightbox, mensajes y formularios.
