@@ -11,6 +11,7 @@
 | 🧑‍🏫 **Docente** | Ing. M.Sc. Miguel Angel Pacheco Arteaga |
 
 **Equipo:** Ilsen Ariana Beltrán Soliz · Christian López · Noel Fernando Condori Quispe
+· Freddy Ramos Mamani 
 
 ---
 
